@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1F2937">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Drunk Tank">
+  
+  <title>Drunk Tank - Safety & Focus App</title>
+  
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23667eea'/><text y='70' font-size='70' fill='white'>🔒</text></svg>">
+  
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    
+    #root {
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Lucide React icons as SVG components
+    const Lock = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    );
+
+    const Unlock = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+      </svg>
+    );
+
+    const Book = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+      </svg>
+    );
+
+    const Shield = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+      </svg>
+    );
+
+    const Clock = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    );
+
+    const MapPin = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+    );
+
+    const X = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 6 6 18"/>
+        <path d="m6 6 12 12"/>
+      </svg>
+    );
+
+    const Plus = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14"/>
+        <path d="M12 5v14"/>
+      </svg>
+    );
+
+    const UserPlus = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <line x1="19" x2="19" y1="8" y2="14"/>
+        <line x1="22" x2="16" y1="11" y2="11"/>
+      </svg>
+    );
+
+    const Gamepad2 = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="6" x2="10" y1="11" y2="11"/>
+        <line x1="8" x2="8" y1="9" y2="13"/>
+        <line x1="15" x2="15.01" y1="12" y2="12"/>
+        <line x1="18" x2="18.01" y1="10" y2="10"/>
+        <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+      </svg>
+    );
+
+    const Car = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+        <circle cx="7" cy="17" r="2"/>
+        <path d="M9 17h6"/>
+        <circle cx="17" cy="17" r="2"/>
+      </svg>
+    );
+
+    const ArrowLeft = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m12 19-7-7 7-7"/>
+        <path d="M19 12H5"/>
+      </svg>
+    );
+
+    function DrunkTankApp() {
+      const [mode, setMode] = useState('safety'); // 'safety' or 'study'
+      const [isLocked, setIsLocked] = useState(false);
+      const [selectedDuration, setSelectedDuration] = useState(null);
+      const [lockEndTime, setLockEndTime] = useState(null);
+      const [timeRemaining, setTimeRemaining] = useState('');
+      
+      const [blockedApps, setBlockedApps] = useState([]);
+      const [blockedContacts, setBlockedContacts] = useState([]);
+      const [guardians, setGuardians] = useState([]);
+      const [locationTrackers, setLocationTrackers] = useState([]);
+      
+      const [showAppSelector, setShowAppSelector] = useState(false);
+      const [showContactSelector, setShowContactSelector] = useState(false);
+      const [showGuardianSelector, setShowGuardianSelector] = useState(false);
+      const [showLocationSelector, setShowLocationSelector] = useState(false);
+      
+      const [showGames, setShowGames] = useState(false);
+      const [currentGame, setCurrentGame] = useState(null);
+      const [snakeScore, setSnakeScore] = useState(0);
+      
+      const [showRideHome, setShowRideHome] = useState(false);
+      const homeAddress = "123 Main St, Apt 4B";
+
+      const availableApps = [
+        { id: 1, name: 'Instagram', icon: '📷' },
+        { id: 2, name: 'TikTok', icon: '🎵' },
+        { id: 3, name: 'Snapchat', icon: '👻' },
+        { id: 4, name: 'Twitter', icon: '🐦' },
+        { id: 5, name: 'Facebook', icon: '👥' },
+        { id: 6, name: 'YouTube', icon: '▶️' },
+        { id: 7, name: 'Reddit', icon: '🤖' },
+        { id: 8, name: 'Discord', icon: '💬' },
+      ];
+
+      const availableContacts = [
+        { id: 1, name: 'Ex-Partner', icon: '💔' },
+        { id: 2, name: 'Toxic Friend', icon: '🚫' },
+        { id: 3, name: 'Bad Influence', icon: '😈' },
+        { id: 4, name: 'Drama Queen', icon: '👑' },
+      ];
+
+      const availableGuardians = [
+        { id: 1, name: 'Mom', icon: '👩' },
+        { id: 2, name: 'Best Friend', icon: '👯' },
+        { id: 3, name: 'Roommate', icon: '🏠' },
+        { id: 4, name: 'Sibling', icon: '👨‍👩‍👧' },
+      ];
+
+      const availableTrackers = [
+        { id: 1, name: 'Mom', icon: '👩' },
+        { id: 2, name: 'Best Friend', icon: '👯' },
+        { id: 3, name: 'Roommate', icon: '🏠' },
+        { id: 4, name: 'Dad', icon: '👨' },
+      ];
+
+      const durations = mode === 'safety' 
+        ? [
+            { value: 2, label: '2 hours', desc: 'Quick outing' },
+            { value: 4, label: '4 hours', desc: 'Night out' },
+            { value: 8, label: '8 hours', desc: 'Full evening' },
+            { value: 12, label: '12 hours', desc: 'All night' },
+          ]
+        : [
+            { value: 1, label: '1 hour', desc: 'Focus session' },
+            { value: 2, label: '2 hours', desc: 'Deep work' },
+            { value: 4, label: '4 hours', desc: 'Study block' },
+            { value: 8, label: '8 hours', desc: 'Full day' },
+          ];
+
+      useEffect(() => {
+        let interval;
+        if (isLocked && lockEndTime) {
+          interval = setInterval(() => {
+            const now = Date.now();
+            const diff = lockEndTime - now;
+            
+            if (diff <= 0) {
+              setIsLocked(false);
+              setLockEndTime(null);
+              setTimeRemaining('');
+            } else {
+              const hours = Math.floor(diff / (1000 * 60 * 60));
+              const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+              const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+              setTimeRemaining(`${hours}h ${minutes}m ${seconds}s`);
+            }
+          }, 1000);
+        }
+        return () => clearInterval(interval);
+      }, [isLocked, lockEndTime]);
+
+      const handleLock = () => {
+        if (mode === 'safety' && guardians.length === 0) {
+          alert('Please add at least one guardian before locking!');
+          return;
+        }
+        
+        const endTime = Date.now() + (selectedDuration * 60 * 60 * 1000);
+        setLockEndTime(endTime);
+        setIsLocked(true);
+      };
+
+      const handleUnlockRequest = () => {
+        if (mode === 'safety') {
+          alert(`🔔 Unlock request sent to: ${guardians.map(g => g.name).join(', ')}\n\nThey'll receive a notification and can approve or deny your request.`);
+        } else {
+          setIsLocked(false);
+          setLockEndTime(null);
+          setTimeRemaining('');
+        }
+      };
+
+      const toggleApp = (app) => {
+        setBlockedApps(prev => 
+          prev.find(a => a.id === app.id)
+            ? prev.filter(a => a.id !== app.id)
+            : [...prev, app]
+        );
+      };
+
+      const toggleContact = (contact) => {
+        setBlockedContacts(prev =>
+          prev.find(c => c.id === contact.id)
+            ? prev.filter(c => c.id !== contact.id)
+            : [...prev, contact]
+        );
+      };
+
+      const toggleGuardian = (guardian) => {
+        setGuardians(prev =>
+          prev.find(g => g.id === guardian.id)
+            ? prev.filter(g => g.id !== guardian.id)
+            : [...prev, guardian]
+        );
+      };
+
+      const toggleTracker = (tracker) => {
+        setLocationTrackers(prev =>
+          prev.find(t => t.id === tracker.id)
+            ? prev.filter(t => t.id !== tracker.id)
+            : [...prev, tracker]
+        );
+      };
+
+      const handleTap = () => {
+        setSnakeScore(prev => prev + 1);
+      };
+
+      const resetTapCounter = () => {
+        setSnakeScore(0);
+      };
+
+      const themeColors = mode === 'safety'
+        ? { primary: '#8B5CF6', secondary: '#A78BFA', bg: 'from-purple-600 to-indigo-700' }
+        : { primary: '#10B981', secondary: '#34D399', bg: 'from-emerald-600 to-teal-700' };
+
+      if (!isLocked) {
+        return (
+          <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, ${mode === 'safety' ? '#8B5CF6, #6366F1' : '#10B981, #059669'})`, color: 'white', padding: '20px' }}>
+            {/* Mode Switcher */}
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
+              <button
+                onClick={() => setMode('safety')}
+                style={{
+                  flex: 1,
+                  padding: '15px',
+                  borderRadius: '15px',
+                  border: 'none',
+                  background: mode === 'safety' ? 'white' : 'rgba(255,255,255,0.2)',
+                  color: mode === 'safety' ? '#8B5CF6' : 'white',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Shield /> Safety Mode
+              </button>
+              <button
+                onClick={() => setMode('study')}
+                style={{
+                  flex: 1,
+                  padding: '15px',
+                  borderRadius: '15px',
+                  border: 'none',
+                  background: mode === 'study' ? 'white' : 'rgba(255,255,255,0.2)',
+                  color: mode === 'study' ? '#10B981' : 'white',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Book /> Study Mode
+              </button>
+            </div>
+
+            {/* Header */}
+            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+              <div style={{ fontSize: '48px', marginBottom: '10px' }}>
+                {mode === 'safety' ? '🍺' : '📚'}
+              </div>
+              <h1 style={{ fontSize: '32px', fontWeight: 'bold', marginBottom: '10px' }}>
+                {mode === 'safety' ? 'Drunk Tank' : 'Focus Lock'}
+              </h1>
+              <p style={{ fontSize: '16px', opacity: 0.9 }}>
+                {mode === 'safety' 
+                  ? 'Lock your apps while drinking. Guardian-approved unlock.'
+                  : 'Lock distractions while studying. Stay focused.'}
+              </p>
+            </div>
+
+            {/* Blocked Apps */}
+            <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>
+                  {mode === 'safety' ? 'Block Drunk Texting' : 'Block Distractions'}
+                </h2>
+                <button
+                  onClick={() => setShowAppSelector(!showAppSelector)}
+                  style={{
+                    background: 'white',
+                    color: themeColors.primary,
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Plus />
+                </button>
+              </div>
+
+              {showAppSelector && (
+                <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '15px', padding: '15px', marginBottom: '15px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                    {availableApps.map(app => (
+                      <button
+                        key={app.id}
+                        onClick={() => toggleApp(app)}
+                        style={{
+                          background: blockedApps.find(a => a.id === app.id) ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)',
+                          border: blockedApps.find(a => a.id === app.id) ? '2px solid white' : '2px solid transparent',
+                          borderRadius: '12px',
+                          padding: '12px',
+                          color: 'white',
+                          cursor: 'pointer',
+                          fontSize: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        <span style={{ fontSize: '20px' }}>{app.icon}</span>
+                        {app.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {blockedApps.length === 0 ? (
+                <p style={{ opacity: 0.7, fontSize: '14px' }}>No apps blocked yet</p>
+              ) : (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {blockedApps.map(app => (
+                    <div
+                      key={app.id}
+                      style={{
+                        background: 'rgba(255,255,255,0.25)',
+                        padding: '8px 12px',
+                        borderRadius: '20px',
+                        fontSize: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <span>{app.icon}</span>
+                      {app.name}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Blocked Contacts (Safety Mode Only) */}
+            {mode === 'safety' && (
+              <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>Block Contacts</h2>
+                  <button
+                    onClick={() => setShowContactSelector(!showContactSelector)}
+                    style={{
+                      background: 'white',
+                      color: themeColors.primary,
+                      border: 'none',
+                      borderRadius: '50%',
+                      width: '32px',
+                      height: '32px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Plus />
+                  </button>
+                </div>
+
+                {showContactSelector && (
+                  <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '15px', padding: '15px', marginBottom: '15px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                      {availableContacts.map(contact => (
+                        <button
+                          key={contact.id}
+                          onClick={() => toggleContact(contact)}
+                          style={{
+                            background: blockedContacts.find(c => c.id === contact.id) ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)',
+                            border: blockedContacts.find(c => c.id === contact.id) ? '2px solid white' : '2px solid transparent',
+                            borderRadius: '12px',
+                            padding: '12px',
+                            color: 'white',
+                            cursor: 'pointer',
+                            fontSize: '14px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <span style={{ fontSize: '20px' }}>{contact.icon}</span>
+                          {contact.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {blockedContacts.length === 0 ? (
+                  <p style={{ opacity: 0.7, fontSize: '14px' }}>No contacts blocked</p>
+                ) : (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {blockedContacts.map(contact => (
+                      <div
+                        key={contact.id}
+                        style={{
+                          background: 'rgba(255,255,255,0.25)',
+                          padding: '8px 12px',
+                          borderRadius: '20px',
+                          fontSize: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        <span>{contact.icon}</span>
+                        {contact.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Guardians (Safety Mode Only) */}
+            {mode === 'safety' && (
+              <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                  <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '5px' }}>
+                      Guardians (Required)
+                    </h2>
+                    <p style={{ fontSize: '12px', opacity: 0.8 }}>
+                      They must approve early unlock
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowGuardianSelector(!showGuardianSelector)}
+                    style={{
+                      background: 'white',
+                      color: themeColors.primary,
+                      border: 'none',
+                      borderRadius: '50%',
+                      width: '32px',
+                      height: '32px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <UserPlus />
+                  </button>
+                </div>
+
+                {showGuardianSelector && (
+                  <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '15px', padding: '15px', marginBottom: '15px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                      {availableGuardians.map(guardian => (
+                        <button
+                          key={guardian.id}
+                          onClick={() => toggleGuardian(guardian)}
+                          style={{
+                            background: guardians.find(g => g.id === guardian.id) ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)',
+                            border: guardians.find(g => g.id === guardian.id) ? '2px solid white' : '2px solid transparent',
+                            borderRadius: '12px',
+                            padding: '12px',
+                            color: 'white',
+                            cursor: 'pointer',
+                            fontSize: '14px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <span style={{ fontSize: '20px' }}>{guardian.icon}</span>
+                          {guardian.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {guardians.length === 0 ? (
+                  <p style={{ opacity: 0.7, fontSize: '14px' }}>⚠️ Add at least one guardian to lock</p>
+                ) : (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {guardians.map(guardian => (
+                      <div
+                        key={guardian.id}
+                        style={{
+                          background: 'rgba(255,255,255,0.25)',
+                          padding: '8px 12px',
+                          borderRadius: '20px',
+                          fontSize: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        <span>{guardian.icon}</span>
+                        {guardian.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Location Trackers (Safety Mode Only) */}
+            {mode === 'safety' && (
+              <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                  <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '5px' }}>
+                      Share Location With
+                    </h2>
+                    <p style={{ fontSize: '12px', opacity: 0.8' }}>
+                      They can see where you are
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowLocationSelector(!showLocationSelector)}
+                    style={{
+                      background: 'white',
+                      color: themeColors.primary,
+                      border: 'none',
+                      borderRadius: '50%',
+                      width: '32px',
+                      height: '32px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Plus />
+                  </button>
+                </div>
+
+                {showLocationSelector && (
+                  <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '15px', padding: '15px', marginBottom: '15px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                      {availableTrackers.map(tracker => (
+                        <button
+                          key={tracker.id}
+                          onClick={() => toggleTracker(tracker)}
+                          style={{
+                            background: locationTrackers.find(t => t.id === tracker.id) ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)',
+                            border: locationTrackers.find(t => t.id === tracker.id) ? '2px solid white' : '2px solid transparent',
+                            borderRadius: '12px',
+                            padding: '12px',
+                            color: 'white',
+                            cursor: 'pointer',
+                            fontSize: '14px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <span style={{ fontSize: '20px' }}>{tracker.icon}</span>
+                          {tracker.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {locationTrackers.length === 0 ? (
+                  <p style={{ opacity: 0.7, fontSize: '14px' }}>No location sharing active</p>
+                ) : (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {locationTrackers.map(tracker => (
+                      <div
+                        key={tracker.id}
+                        style={{
+                          background: 'rgba(255,255,255,0.25)',
+                          padding: '8px 12px',
+                          borderRadius: '20px',
+                          fontSize: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        <span>{tracker.icon}</span>
+                        {tracker.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Duration Selection */}
+            <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Lock Duration</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                {durations.map(duration => (
+                  <button
+                    key={duration.value}
+                    onClick={() => setSelectedDuration(duration.value)}
+                    style={{
+                      background: selectedDuration === duration.value ? 'white' : 'rgba(255,255,255,0.2)',
+                      color: selectedDuration === duration.value ? themeColors.primary : 'white',
+                      border: 'none',
+                      borderRadius: '15px',
+                      padding: '15px',
+                      cursor: 'pointer',
+                      textAlign: 'left'
+                    }}
+                  >
+                    <div style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '5px' }}>
+                      {duration.label}
+                    </div>
+                    <div style={{ fontSize: '12px', opacity: 0.8 }}>
+                      {duration.desc}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Lock Button */}
+            <button
+              onClick={handleLock}
+              disabled={!selectedDuration}
+              style={{
+                width: '100%',
+                padding: '20px',
+                borderRadius: '15px',
+                border: 'none',
+                background: selectedDuration ? 'white' : 'rgba(255,255,255,0.3)',
+                color: selectedDuration ? themeColors.primary : 'rgba(255,255,255,0.5)',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: selectedDuration ? 'pointer' : 'not-allowed',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <Lock />
+              {mode === 'safety' ? 'Lock Drunk Tank' : 'Lock Focus Mode'}
+            </button>
+          </div>
+        );
+      }
+
+      // Locked State
+      return (
+        <div style={{ minHeight: '100vh', background: '#1F2937', color: 'white', padding: '20px', display: 'flex', flexDirection: 'column' }}>
+          {/* Games Modal */}
+          {showGames && (
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              background: '#1F2937',
+              zIndex: 50,
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              {!currentGame ? (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                    <h2 style={{ fontSize: '24px', fontWeight: 'bold' }}>Mini Games</h2>
+                    <button
+                      onClick={() => setShowGames(false)}
+                      style={{
+                        background: 'rgba(255,255,255,0.1)',
+                        border: 'none',
+                        borderRadius: '50%',
+                        width: '40px',
+                        height: '40px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        color: 'white'
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </div>
+
+                  <div style={{ flex: 1, padding: '20px', display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '15px', alignContent: 'start' }}>
+                    <button
+                      onClick={() => setCurrentGame('tapCounter')}
+                      style={{
+                        background: 'linear-gradient(135deg, #3B82F6, #2563EB)',
+                        border: 'none',
+                        borderRadius: '20px',
+                        padding: '30px 20px',
+                        cursor: 'pointer',
+                        color: 'white',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '10px'
+                      }}
+                    >
+                      <div style={{ fontSize: '48px' }}>👆</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold' }}>Tap Counter</div>
+                    </button>
+
+                    <button
+                      onClick={() => setCurrentGame('breathe')}
+                      style={{
+                        background: 'linear-gradient(135deg, #10B981, #059669)',
+                        border: 'none',
+                        borderRadius: '20px',
+                        padding: '30px 20px',
+                        cursor: 'pointer',
+                        color: 'white',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '10px'
+                      }}
+                    >
+                      <div style={{ fontSize: '48px' }}>🫁</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold' }}>Breathe</div>
+                    </button>
+
+                    <div style={{
+                      background: 'rgba(255,255,255,0.05)',
+                      borderRadius: '20px',
+                      padding: '30px 20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '10px',
+                      opacity: 0.5
+                    }}>
+                      <div style={{ fontSize: '48px' }}>🧠</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold' }}>Memory Match</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>Coming soon</div>
+                    </div>
+
+                    <div style={{
+                      background: 'rgba(255,255,255,0.05)',
+                      borderRadius: '20px',
+                      padding: '30px 20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '10px',
+                      opacity: 0.5
+                    }}>
+                      <div style={{ fontSize: '48px' }}>⚡</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold' }}>Reaction Time</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>Coming soon</div>
+                    </div>
+                  </div>
+                </>
+              ) : currentGame === 'tapCounter' ? (
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                    <button
+                      onClick={() => setCurrentGame(null)}
+                      style={{
+                        background: 'rgba(255,255,255,0.1)',
+                        border: 'none',
+                        borderRadius: '50%',
+                        width: '40px',
+                        height: '40px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        color: 'white'
+                      }}
+                    >
+                      <ArrowLeft />
+                    </button>
+                    <h2 style={{ fontSize: '20px', fontWeight: 'bold' }}>Tap Counter</h2>
+                    <div style={{ width: '40px' }}></div>
+                  </div>
+
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', gap: '30px' }}>
+                    <div style={{ fontSize: '72px', fontWeight: 'bold', color: '#3B82F6' }}>
+                      {snakeScore}
+                    </div>
+
+                    <button
+                      onClick={handleTap}
+                      style={{
+                        width: '200px',
+                        height: '200px',
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #3B82F6, #2563EB)',
+                        border: 'none',
+                        fontSize: '72px',
+                        cursor: 'pointer',
+                        transform: 'scale(1)',
+                        transition: 'transform 0.1s',
+                        boxShadow: '0 10px 30px rgba(59, 130, 246, 0.5)'
+                      }}
+                      onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                      onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                      onTouchStart={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                      onTouchEnd={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                    >
+                      👆
+                    </button>
+
+                    <button
+                      onClick={resetTapCounter}
+                      style={{
+                        background: 'rgba(255,255,255,0.1)',
+                        border: 'none',
+                        borderRadius: '12px',
+                        padding: '12px 24px',
+                        color: 'white',
+                        fontSize: '16px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              ) : currentGame === 'breathe' ? (
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                    <button
+                      onClick={() => setCurrentGame(null)}
+                      style={{
+                        background: 'rgba(255,255,255,0.1)',
+                        border: 'none',
+                        borderRadius: '50%',
+                        width: '40px',
+                        height: '40px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        color: 'white'
+                      }}
+                    >
+                      <ArrowLeft />
+                    </button>
+                    <h2 style={{ fontSize: '20px', fontWeight: 'bold' }}>Breathing Exercise</h2>
+                    <div style={{ width: '40px' }}></div>
+                  </div>
+
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '30px' }}>
+                    <style>
+                      {`
+                        @keyframes pulse {
+                          0%, 100% { transform: scale(0.8); opacity: 0.5; }
+                          50% { transform: scale(1.2); opacity: 1; }
+                        }
+                      `}
+                    </style>
+                    <div style={{
+                      width: '200px',
+                      height: '200px',
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #10B981, #059669)',
+                      animation: 'pulse 4s ease-in-out infinite',
+                      boxShadow: '0 0 50px rgba(16, 185, 129, 0.5)'
+                    }}></div>
+                    <div style={{ fontSize: '20px', opacity: 0.8, textAlign: 'center' }}>
+                      Breathe in and out slowly<br/>
+                      <span style={{ fontSize: '14px' }}>Follow the circle</span>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {/* Ride Home Modal */}
+          {showRideHome && (
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              background: '#1F2937',
+              zIndex: 50,
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                <h2 style={{ fontSize: '24px', fontWeight: 'bold' }}>Get Ride Home</h2>
+                <button
+                  onClick={() => setShowRideHome(false)}
+                  style={{
+                    background: 'rgba(255,255,255,0.1)',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: '40px',
+                    height: '40px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    color: 'white'
+                  }}
+                >
+                  <X />
+                </button>
+              </div>
+
+              <div style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '15px', padding: '15px' }}>
+                  <div style={{ fontSize: '12px', opacity: 0.7, marginBottom: '5px' }}>From</div>
+                  <div style={{ fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <MapPin size={20} />
+                    Downtown Bar District
+                  </div>
+                </div>
+
+                <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '15px', padding: '15px' }}>
+                  <div style={{ fontSize: '12px', opacity: 0.7, marginBottom: '5px' }}>To</div>
+                  <div style={{ fontSize: '16px', fontWeight: 'bold' }}>{homeAddress}</div>
+                </div>
+
+                <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <button
+                    onClick={() => alert('Opening Uber...')}
+                    style={{
+                      background: '#000',
+                      border: 'none',
+                      borderRadius: '12px',
+                      padding: '16px',
+                      color: 'white',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ fontSize: '24px' }}>🚗</div>
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontWeight: 'bold' }}>Uber</div>
+                        <div style={{ fontSize: '12px', opacity: 0.7' }}>5 min away</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: 'bold' }}>$12-15</div>
+                  </button>
+
+                  <button
+                    onClick={() => alert('Opening Lyft...')}
+                    style={{
+                      background: '#FF00BF',
+                      border: 'none',
+                      borderRadius: '12px',
+                      padding: '16px',
+                      color: 'white',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ fontSize: '24px' }}>🚕</div>
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontWeight: 'bold' }}>Lyft</div>
+                        <div style={{ fontSize: '12px', opacity: 0.9' }}>7 min away</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: 'bold' }}>$11-14</div>
+                  </button>
+
+                  <button
+                    onClick={() => alert('Calling taxi service...')}
+                    style={{
+                      background: '#FCD34D',
+                      border: 'none',
+                      borderRadius: '12px',
+                      padding: '16px',
+                      color: '#000',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ fontSize: '24px' }}>🚖</div>
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontWeight: 'bold' }}>Local Taxi</div>
+                        <div style={{ fontSize: '12px', opacity: 0.7' }}>10 min away</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: 'bold' }}>$15-18</div>
+                  </button>
+                </div>
+
+                <div style={{ marginTop: '20px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '12px', padding: '12px', fontSize: '14px' }}>
+                  <div style={{ fontWeight: 'bold', marginBottom: '5px', color: '#60A5FA' }}>💡 Safety Tip</div>
+                  <div style={{ opacity: 0.9' }}>
+                    {locationTrackers.length > 0 
+                      ? `Share ride details with ${locationTrackers[0].name} and verify driver before entering.`
+                      : 'Share ride details with a friend and verify driver before entering.'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Main Locked UI */}
+          <div style={{ textAlign: 'center', marginTop: '40px', marginBottom: '30px' }}>
+            <div style={{ fontSize: '64px', marginBottom: '20px' }}>🔒</div>
+            <h1 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '10px' }}>
+              {mode === 'safety' ? 'Drunk Tank Active' : 'Focus Mode Active'}
+            </h1>
+            <p style={{ fontSize: '16px', opacity: 0.7 }}>
+              {mode === 'safety' ? 'Stay safe out there!' : 'Stay focused!'}
+            </p>
+          </div>
+
+          <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '20px', padding: '30px', marginBottom: '20px', textAlign: 'center' }}>
+            <div style={{ fontSize: '14px', opacity: 0.7, marginBottom: '10px' }}>
+              <Clock size={20} style={{ display: 'inline', marginRight: '5px' }} />
+              Time Remaining
+            </div>
+            <div style={{ fontSize: '48px', fontWeight: 'bold', marginBottom: '10px' }}>
+              {timeRemaining}
+            </div>
+          </div>
+
+          {mode === 'safety' && locationTrackers.length > 0 && (
+            <>
+              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+                  <MapPin size={20} />
+                  <h3 style={{ fontSize: '16px', fontWeight: 'bold' }}>Location Sharing Active</h3>
+                </div>
+                <div style={{ fontSize: '14px', opacity: 0.8, marginBottom: '10px' }}>
+                  📍 Current Location: Downtown Bar District
+                </div>
+                <div style={{ fontSize: '14px', opacity: 0.7' }}>
+                  Visible to: {locationTrackers.map(t => t.name).join(', ')}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '20px' }}>
+                <button
+                  onClick={() => setShowRideHome(true)}
+                  style={{
+                    background: 'linear-gradient(135deg, #10B981, #059669)',
+                    border: 'none',
+                    borderRadius: '15px',
+                    padding: '20px 15px',
+                    color: 'white',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '8px',
+                    transform: 'scale(1)',
+                    transition: 'transform 0.1s'
+                  }}
+                  onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                  onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                  onTouchStart={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                  onTouchEnd={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <Car size={24} />
+                  Get Ride Home
+                </button>
+
+                <button
+                  onClick={() => setShowGames(true)}
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+                    border: 'none',
+                    borderRadius: '15px',
+                    padding: '20px 15px',
+                    color: 'white',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '8px',
+                    transform: 'scale(1)',
+                    transition: 'transform 0.1s'
+                  }}
+                  onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                  onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                  onTouchStart={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
+                  onTouchEnd={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <Gamepad2 size={24} />
+                  Play Games
+                </button>
+              </div>
+            </>
+          )}
+
+          <div style={{ marginTop: 'auto' }}>
+            <button
+              onClick={handleUnlockRequest}
+              style={{
+                width: '100%',
+                padding: '20px',
+                borderRadius: '15px',
+                border: '2px solid rgba(239, 68, 68, 0.5)',
+                background: 'rgba(239, 68, 68, 0.1)',
+                color: '#EF4444',
+                fontSize: '16px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <Unlock />
+              {mode === 'safety' ? 'Request Early Unlock' : 'Unlock Now'}
+            </button>
+            {mode === 'safety' && (
+              <p style={{ textAlign: 'center', fontSize: '12px', opacity: 0.6, marginTop: '10px' }}>
+                Guardian approval required
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<DrunkTankApp />, document.getElementById('root'));
+  </script>
+</body>
+</html>
