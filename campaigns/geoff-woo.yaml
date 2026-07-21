@@ -1,0 +1,18 @@
+# Trailblazers Podcast x Geoff Woo Clipping (Clip Farm / Whop)
+name: geoff-woo
+show: Trailblazers Podcast
+guest: Geoff Woo
+
+platforms: [tiktok, reels, shorts]
+
+# Must appear verbatim in every post caption. Validated programmatically.
+required_caption: "Subscribe to @thetrailblazerspod on YouTube for the full episode"
+
+clip_seconds_min: 20
+clip_seconds_max: 75
+clips_default: 8
+variants_per_clip: 3
+
+loudness_lufs: -14.0
+
+output_prefix: gw
