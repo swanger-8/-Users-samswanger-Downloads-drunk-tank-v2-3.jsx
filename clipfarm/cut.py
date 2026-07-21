@@ -36,15 +36,21 @@ def crop_rect(info: MediaInfo, focus_x: float) -> CropRect:
     return CropRect(x=x, y=y, w=crop_w, h=crop_h)
 
 
-def vf_chain(rect: CropRect, loud: LoudnessStats | None, target_lufs: float,
-             extra: str = "") -> str:
+def _escape_sub_path(p: Path) -> str:
+    # ffmpeg subtitles filter path escaping (backslash, colon, single quote)
+    s = str(p)
+    s = s.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    return s
+
+
+def vf_chain(rect: CropRect, ass_path: Path | None = None) -> str:
     parts = [
         f"crop={rect.w}:{rect.h}:{rect.x}:{rect.y}",
         f"scale={OUT_W}:{OUT_H}:flags=lanczos",
         "setsar=1",
     ]
-    if extra:
-        parts.append(extra)
+    if ass_path is not None:
+        parts.append(f"subtitles='{_escape_sub_path(ass_path)}'")
     return ",".join(parts)
 
 
@@ -54,7 +60,7 @@ def extract_frame(episode: Path, at: float, info: MediaInfo, camp: Campaign,
     rect = crop_rect(info, camp.crop_focus_x)
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-ss", f"{at}", "-i", str(episode),
-         "-vf", vf_chain(rect, None, camp.loudness_lufs),
+         "-vf", vf_chain(rect),
          "-frames:v", "1", str(out)],
         check=True,
     )
@@ -63,16 +69,16 @@ def extract_frame(episode: Path, at: float, info: MediaInfo, camp: Campaign,
 
 def cut_clip(episode: Path, start: float, end: float, info: MediaInfo,
              loud: LoudnessStats, camp: Campaign, out: Path,
-             lead: float = 0.0):
-    """Encode a single vertical clip. `lead` shifts the start earlier (per-variant
-    pacing tweak). H.264 CRF 18, AAC 192k, -14 LUFS."""
+             ass_path: Path | None = None, lead: float = 0.0):
+    """Encode a single vertical clip with optional burned captions. `lead` shifts
+    the start earlier (per-variant pacing tweak). H.264 CRF 18, AAC 192k, -14 LUFS."""
     rect = crop_rect(info, camp.crop_focus_x)
     ss = max(0.0, start - lead)
     dur = end - ss
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-ss", f"{ss}", "-i", str(episode),
          "-t", f"{dur}",
-         "-vf", vf_chain(rect, loud, camp.loudness_lufs),
+         "-vf", vf_chain(rect, ass_path),
          "-af", loudnorm_filter(loud, camp.loudness_lufs),
          "-c:v", "libx264", "-preset", "medium", "-crf", "18",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
