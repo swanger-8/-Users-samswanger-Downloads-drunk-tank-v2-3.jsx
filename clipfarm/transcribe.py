@@ -1,5 +1,6 @@
 """faster-whisper transcription with word-level timestamps, cached by file hash."""
 
+import os
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -9,7 +10,9 @@ from rich.progress import (
 
 from . import cache
 
-MODEL_SIZE = "large-v3"
+# Spec default is large-v3. Overridable for faster dev iteration on CPU
+# (CLIPFARM_WHISPER_MODEL=small etc.); the cache key includes the model name.
+MODEL_SIZE = os.environ.get("CLIPFARM_WHISPER_MODEL", "large-v3")
 
 
 class Word(BaseModel):

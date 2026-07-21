@@ -15,4 +15,8 @@ variants_per_clip: 3
 
 loudness_lufs: -14.0
 
+# Vertical crop: fraction of source width to center the 9:16 crop on.
+# 0.5 = frame center; nudge toward the active speaker. Keep branding in frame.
+crop_focus_x: 0.54
+
 output_prefix: gw

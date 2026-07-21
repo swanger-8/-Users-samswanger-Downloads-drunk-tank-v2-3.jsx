@@ -5,7 +5,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import cache, media, transcribe as tr
+from . import cache, cut, media, segment as seg, transcribe as tr
 from .config import load_campaign
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
@@ -90,8 +90,81 @@ def transcript(
     fhash = cache.file_hash(episode)
     info = media.probe(episode, fhash)
     t = tr.transcribe(episode, fhash, info.duration)
-    for seg in t.segments:
-        console.print(f"[dim]{seg.start:8.2f} → {seg.end:8.2f}[/dim]  {seg.text}")
+    for s in t.segments:
+        console.print(f"[dim]{s.start:8.2f} → {s.end:8.2f}[/dim]  {s.text}")
+
+
+@app.command()
+def segment(
+    episode: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
+    campaign: Annotated[str, typer.Option()] = "geoff-woo",
+    force: Annotated[bool, typer.Option("--force", help="Re-run the LLM")] = False,
+):
+    """Segment the episode into advice beats and print them for review.
+    Shows ad-flagged segments and which ones survive ranking."""
+    camp = load_campaign(campaign)
+    fhash = cache.file_hash(episode)
+    info = media.probe(episode, fhash)
+    transcript = tr.transcribe(episode, fhash, info.duration)
+
+    console.print("[dim]segmenting…[/dim]")
+    segments = seg.segment(transcript, camp, fhash, force=force)
+    kept = seg.rank(segments, camp, camp.clips_default)
+    kept_ids = {(round(s.start, 1), round(s.end, 1)) for s in kept}
+
+    table = Table(title=f"{len(segments)} segments  →  {len(kept)} kept")
+    table.add_column("#", justify="right")
+    table.add_column("start", justify="right")
+    table.add_column("end", justify="right")
+    table.add_column("dur", justify="right")
+    table.add_column("conf", justify="right")
+    table.add_column("flag")
+    table.add_column("point")
+    for i, s in enumerate(segments):
+        if s.is_ad:
+            flag = "[red]AD[/red]"
+        elif (round(s.start, 1), round(s.end, 1)) in kept_ids:
+            flag = "[green]KEEP[/green]"
+        else:
+            flag = "[yellow]drop[/yellow]"
+        table.add_row(
+            str(i), f"{s.start:.1f}", f"{s.end:.1f}", f"{s.duration:.0f}s",
+            f"{s.confidence:.2f}", flag, s.point,
+        )
+    console.print(table)
+
+
+@app.command("crop-preview")
+def crop_preview(
+    episode: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
+    campaign: Annotated[str, typer.Option()] = "geoff-woo",
+    out_dir: Annotated[Path, typer.Option()] = Path("out/preview"),
+):
+    """Render one 1080x1920 frame per kept segment so you can review the vertical
+    crop before encoding full clips at volume."""
+    camp = load_campaign(campaign)
+    fhash = cache.file_hash(episode)
+    info = media.probe(episode, fhash)
+    transcript = tr.transcribe(episode, fhash, info.duration)
+    segments = seg.segment(transcript, camp, fhash)
+    kept = seg.rank(segments, camp, camp.clips_default)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rect = cut.crop_rect(info, camp.crop_focus_x)
+    console.print(
+        f"source {info.width}x{info.height} → crop {rect.w}x{rect.h} @ "
+        f"({rect.x},{rect.y}) → scale 1080x1920  (focus_x={camp.crop_focus_x})"
+    )
+    for i, s in enumerate(kept):
+        mid = (s.start + s.end) / 2
+        frame = out_dir / f"{camp.output_prefix}_{i:02d}.png"
+        # word-boundary-snapped bounds (proves the snapping path works end-to-end)
+        snap_s, snap_e = transcript.snap_to_word_edges(s.start, s.end)
+        cut.extract_frame(episode, mid, info, camp, frame)
+        console.print(
+            f"[green]{frame}[/green]  seg {snap_s:.1f}–{snap_e:.1f}s  ({s.point[:50]}…)"
+        )
+    console.print(f"\n[bold]{len(kept)} preview frames in {out_dir}[/bold]")
 
 
 if __name__ == "__main__":

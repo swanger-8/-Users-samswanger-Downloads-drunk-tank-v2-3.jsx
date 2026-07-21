@@ -17,6 +17,7 @@ class Campaign(BaseModel):
     clips_default: int = 8
     variants_per_clip: int = 3
     loudness_lufs: float = -14.0
+    crop_focus_x: float = 0.5
     output_prefix: str = "clip"
 
 
